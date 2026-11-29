@@ -203,7 +203,7 @@ PROFILE_SWITCH_MINI = DeviceProfile(
     manufacturer="MiniBig",
     platforms=["switch", "sensor", "binary_sensor", "button"],
     refresh_strategy="read_dps",
-    dp_power=None,  # Configured via options if custom
+    dp_power=0,  # Verified with one enabled channel; multi-channel control is not yet supported.
     dp_battery=10,
     is_supported=True,
 )

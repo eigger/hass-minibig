@@ -19,7 +19,8 @@ A Home Assistant custom integration that controls MiniBig window openers and Pus
 ## Devices and features
 
 - Window openers: position, stop, movement reports and battery.
-- PushMini: modern and legacy profiles; capabilities depend on the profile. SwitchMini power control may require a confirmed DP override.
+- PushMini: modern and legacy profiles; capabilities depend on the profile.
+- SwitchMini: single-channel on/off via DP 0 without an override; two- and three-channel configurations are unverified.
 - Diagnostic sensors report connection, range, failures and connection duration. Unknown devices expose only supported profile capabilities; HubMini is rejected.
 
 See [device profiles, options and protocol details](docs/usage.md). Legacy PushMini has no battery DP; firmware variants are not interchangeable.
