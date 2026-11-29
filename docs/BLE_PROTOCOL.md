@@ -19,7 +19,7 @@ MiniBig devices communicate via standard Bluetooth Low Energy (BLE) GATT charact
 
 ## 2. BLE Advertisement & Discovery
 
-Device identification is performed by matching the 128-bit `DEVICE_SERVICE_UUID` (`2b8d0001-6828-46af-98aa-557761b15400`).
+Device identification matches the 128-bit `DEVICE_SERVICE_UUID` (`2b8d0001-6828-46af-98aa-557761b15400`) or the advertised name prefixes `CLWM*`, `CLPM*`, `CLHMP*`, and `CLSM*`. Name matching in the parser is case-insensitive and also supports advertisements without a service UUID.
 
 ### 2.1 Manufacturer Specific Data Layout (AD Type 0xFF)
 
@@ -44,11 +44,19 @@ Offset (bytes)   Field        Description
    - When payload length $\ge 12$, `IDV = hex(manu[9..10]).upper()`.
    - When payload length $< 12$, `IDV = "0000"`.
 2. **Device Classification**:
+   - A name starting with `clhmp` identifies **HubMini**, sets `d_type = 2`, and marks it unsupported for direct BLE integration, even if the advertised type is generic.
    - If local name contains `clpm` (case-insensitive), `d_type = 1` (PushMini).
    - If `d_type == 1`, the device is a **Legacy PushMini** if:
      $$\text{rev} = 0 \lor (\text{rev} = 1 \land \text{fv} \le 9) \lor (\text{rev} = 2 \land \text{fv} \le 5) \lor (\text{rev} = 3 \land \text{fv} \le 5)$$
      Otherwise, it is a **Modern PushMini** (using DP triplets).
    - If `d_type == 2`, the device is a **HubMini** (unsupported in direct BLE).
+   - After HubMini, PushMini, and window profile checks, a name starting with `clsm` identifies **SwitchMini**. Missing type data remains `0`; no numeric SwitchMini type is assumed. Its single-channel profile uses the hardware-verified power DP 0.
+
+### 2.3 SwitchMini Single-Channel Verification
+
+User hardware testing with one enabled control channel confirmed `PUB_DPS` (opcode 42) writes to DP 0: value `1` turns the switch on and value `0` turns it off. The HA switch also worked with power DP 0. Successful `READ_DPS` (opcode 43, status 253) responses showed DP 0, 1, and 2 all changing from 1 to 0 together when the active switch was turned off.
+
+This verifies the single-channel configuration only. It does not establish separate control mappings for DP 1 and 2, nor a way to detect the enabled channel count from advertisements. The integration exposes one switch and defaults its control/readback DP to 0; explicit user overrides remain available. Two- and three-channel configurations have not been tested.
 
 ---
 

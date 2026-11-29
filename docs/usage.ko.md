@@ -11,8 +11,8 @@
 | **Window Opener** (창문 오프너) | `d_type = 5`, `CLWM*` 또는 인식한 창문 이름 | 목표 위치 (0~100%), 정지, 배터리, 실시간 이동 스트리밍 | `cover`, `sensor`, `binary_sensor`, `button` |
 | **PushMini (신형)** | `d_type = 1` | 켜기/끄기 (`dp0`), 배터리 (`dp10`), 재시작, 공장 초기화 | `switch`, `sensor`, `binary_sensor`, `button` |
 | **PushMini (구형)** | `d_type = 1` + 레거시 조건 | Action / Setting 비트필드, 재시작, 공장 초기화; 배터리 DP 없음 | `switch`, `sensor`, `binary_sensor`, `button` |
-| **SwitchMini** (스위치미니) | PushMini/창문 분류 이후 인식한 switch 이름 | 배터리; 전원 제어는 확인된 커스텀 DP 필요 | `switch`, `sensor`, `binary_sensor`, `button` |
-| **HubMini** (허브미니) | `d_type = 2` | 외부 게이트웨이 — HA에서는 **불필요** | *지원하지 않음* (HA가 BLE로 직접 연결) |
+| **SwitchMini** (스위치미니) | PushMini/창문 분류 이후 `CLSM*` 또는 인식한 switch 이름 | 단일 채널 켜기·끄기 (`dp0`), 배터리; 2·3채널 설정 미검증 | `switch`, `sensor`, `binary_sensor`, `button` |
+| **HubMini** (허브미니) | `CLHMP*` 또는 `d_type = 2` | 외부 게이트웨이 — HA에서는 **불필요** | *지원하지 않음* (HA가 BLE로 직접 연결) |
 
 ---
 
@@ -74,7 +74,7 @@ MiniBig 기기의 전원을 켜면 Home Assistant 블루투스가 자동으로 �
 | `3` | 정지 (이동 없이 수동 위치 폴링에도 사용 가능) | ✅ 확인 |
 | `10` | 배터리 퍼센트 | ✅ 확인 |
 
-위 실물 확인은 과거 CLWM-B06 관측에 한정하며 SwitchMini의 매핑을 보장하지 않습니다. SwitchMini 전원 DP는 별도 확인이 필요합니다.
+위 창문 위치·정지 관측은 과거 CLWM-B06 기록입니다. 별도로 사용자가 제어부 하나만 활성화한 SwitchMini에서 DP 0에 1을 쓰면 켜지고 0을 쓰면 꺼지는 것을 실물로 확인했으며, HA 스위치에서도 동작을 확인했습니다. 해당 설정에서는 상태 DP 0·1·2가 함께 바뀌었으나, 각 DP의 독립 채널 대응 관계가 확인된 것은 아닙니다. 통합은 기본 DP 0을 사용하는 스위치 하나를 제공하므로 전원 DP 옵션을 따로 지정할 필요가 없습니다. 기존에 명시한 DP 옵션은 계속 우선 적용됩니다. 2·3채널 설정은 미검증이며 독립 다중 채널 제어는 구현하지 않았습니다.
 
 이 세 가지 DP ID로 통합이 제어·보고하는 모든 것을 커버합니다. 기기에는 다른 DP ID도 존재하지만 공식 앱의 최초 설치 마법사(설치 유형, 개폐 방향, 이동 한계 캘리브레이션)에서만 사용되므로 이 통합에서는 노출하지 않습니다. 자세한 내용은 [`docs/BLE_PROTOCOL.md`](BLE_PROTOCOL.md#42-modern-dp-data-point-triplet-format)를 참고하거나, 아래 `minibig.send_raw`를 직접 사용해 탐색하세요.
 

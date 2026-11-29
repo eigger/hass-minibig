@@ -11,8 +11,8 @@ Detailed information preserved from the original README. CLWM-B06 hardware obser
 | **Window Opener** (창문 오프너) | `d_type = 5`, `CLWM*` or recognized window name | Target position (0~100%), stop, battery, real-time movement streaming | `cover`, `sensor`, `binary_sensor`, `button` |
 | **PushMini (New)** (신형 푸시미니) | `d_type = 1` | On/Off toggle (`dp0`), battery (`dp10`), restart, factory reset | `switch`, `sensor`, `binary_sensor`, `button` |
 | **PushMini (Legacy)** (구형 푸시미니) | `d_type = 1` + legacy condition | Action / Setting bitfields, restart, factory reset; no battery DP | `switch`, `sensor`, `binary_sensor`, `button` |
-| **SwitchMini** (스위치미니) | Recognized switch name after PushMini/window matching | Battery; power control requires a confirmed custom DP | `switch`, `sensor`, `binary_sensor`, `button` |
-| **HubMini** (허브미니) | `d_type = 2` | External gateway for other platforms — **Not needed** in HA | *Explicitly rejected* (HA connects directly via BLE) |
+| **SwitchMini** (스위치미니) | `CLSM*` or recognized switch name after PushMini/window matching | Single-channel on/off (`dp0`); battery; two- and three-channel configurations unverified | `switch`, `sensor`, `binary_sensor`, `button` |
+| **HubMini** (허브미니) | `CLHMP*` or `d_type = 2` | External gateway for other platforms — **Not needed** in HA | *Explicitly rejected* (HA connects directly via BLE) |
 
 ---
 
@@ -75,7 +75,7 @@ and comparing `READ_DPS` dumps before and after:
 | `3` | Stop (also usable for passive position polling without movement) | ✅ Confirmed |
 | `10` | Battery percentage | ✅ Confirmed |
 
-The hardware confirmation above applies to the historical CLWM-B06 record, not a verified SwitchMini mapping; its power DP must be confirmed separately.
+The window position/stop observations above apply to the historical CLWM-B06 record. Separately, user hardware testing confirmed SwitchMini with one enabled channel: writing DP 0 = 1 turns it on and DP 0 = 0 turns it off, including through the HA switch. Reported DP 0, 1, and 2 changed together in that configuration; this does not establish independent channel mappings. The integration exposes one switch using DP 0 by default, with no power DP override required. Existing explicit overrides still take precedence. Two- and three-channel configurations are unverified and independent multi-channel control is not implemented.
 
 These three cover everything this integration controls or reports — day-to-day
 operation needs nothing beyond them. A handful of other DP IDs exist on the tested

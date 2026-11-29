@@ -56,13 +56,16 @@ def parse_advertisement(service_info: Any) -> MiniBigDeviceInfo | None:
         name_for_check = service_info.get("name") or service_info.get("local_name") or ""
     name_lower_check = str(name_for_check or "").lower()
 
-    is_name_match = name_lower_check.startswith("clwm") or name_lower_check.startswith("clpm")
+    has_clhmp = name_lower_check.startswith("clhmp")
+    has_clsm = name_lower_check.startswith("clsm")
+    is_name_match = name_lower_check.startswith(("clwm", "clpm", "clhmp", "clsm"))
     if not is_name_match and not is_device and not is_hubmini:
         return None
 
-    # For name-only matches treat as a standard device (not HubMini)
+    # Name-only HubMini matches use the gateway service; other models use the standard service.
     if not is_device and not is_hubmini and is_name_match:
-        is_device = True
+        is_hubmini = has_clhmp
+        is_device = not has_clhmp
 
     address = getattr(service_info, "address", None)
     if address is None and isinstance(service_info, dict):
@@ -80,7 +83,7 @@ def parse_advertisement(service_info: Any) -> MiniBigDeviceInfo | None:
     service_uuid = DEVICE_SERVICE_UUID if is_device else HUBMINI_SERVICE_UUID
     write_uuid = DEVICE_WRITE_UUID if is_device else HUBMINI_WRITE_UUID
     notify_uuid = DEVICE_NOTIFY_UUID if is_device else HUBMINI_NOTIFY_UUID
-    supported = is_device  # HubMini is not supported directly in HA
+    supported = is_device and not has_clhmp  # HubMini is not supported directly in HA
 
     manu_data = getattr(service_info, "manufacturer_data", None)
     if manu_data is None and isinstance(service_info, dict):
@@ -111,13 +114,21 @@ def parse_advertisement(service_info: Any) -> MiniBigDeviceInfo | None:
 
     try:
         if raw_manu is None or len(raw_manu) < 3:
-            if not has_clpm and not has_clwm:
+            if not has_clpm and not is_name_match:
                 return None
             init_mode = False
             fv = 0
             rev = 0
             idv = "0000"
-            d_type = 1 if has_clpm else 5
+            # SwitchMini's numeric type is not established; identify it by name.
+            if has_clhmp:
+                d_type = 2
+            elif has_clpm:
+                d_type = 1
+            elif has_clwm:
+                d_type = 5
+            else:
+                d_type = 0
         else:
             byte2 = raw_manu[2]
             init_mode = bool(byte2 & 0x01)
@@ -130,12 +141,16 @@ def parse_advertisement(service_info: Any) -> MiniBigDeviceInfo | None:
             else:
                 idv = "0000"
 
-            if has_clpm:
+            if has_clhmp:
+                d_type = 2
+            elif has_clpm:
                 d_type = 1
             elif len(raw_manu) >= 14:
                 d_type = raw_manu[13]
             elif is_hubmini:
                 d_type = 2
+            elif has_clsm:
+                d_type = 0
             elif is_name_match:
                 # Name-matched device without full manufacturer data length; treat as cover type
                 d_type = 5
