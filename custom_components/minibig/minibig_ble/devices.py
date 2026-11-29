@@ -231,10 +231,9 @@ PROFILE_UNKNOWN = DeviceProfile(
 
 def get_device_profile(dev: MiniBigDeviceInfo) -> DeviceProfile:
     """Determine the device capability profile from parsed device information."""
-    if dev.d_type == 2 or not dev.supported:
-        return PROFILE_HUB_MINI
-
     name_lower = dev.name.lower()
+    if dev.d_type == 2 or not dev.supported or name_lower.startswith("clhmp"):
+        return PROFILE_HUB_MINI
 
     if dev.d_type == 1 or name_lower.startswith("clplm"):
         if dev.is_legacy:
@@ -248,7 +247,7 @@ def get_device_profile(dev: MiniBigDeviceInfo) -> DeviceProfile:
     if any(k in name_lower for k in ("opener", "window", "curtain", "blind")):
         return PROFILE_WINDOW_OPENER
 
-    if "switch" in name_lower:
+    if name_lower.startswith("clsm") or "switch" in name_lower:
         return PROFILE_SWITCH_MINI
 
     # Unrecognized or generic devices return Unknown profile with diagnostic entities only

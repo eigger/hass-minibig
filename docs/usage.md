@@ -11,8 +11,8 @@ Detailed information preserved from the original README. CLWM-B06 hardware obser
 | **Window Opener** (창문 오프너) | `d_type = 5`, `CLWM*` or recognized window name | Target position (0~100%), stop, battery, real-time movement streaming | `cover`, `sensor`, `binary_sensor`, `button` |
 | **PushMini (New)** (신형 푸시미니) | `d_type = 1` | On/Off toggle (`dp0`), battery (`dp10`), restart, factory reset | `switch`, `sensor`, `binary_sensor`, `button` |
 | **PushMini (Legacy)** (구형 푸시미니) | `d_type = 1` + legacy condition | Action / Setting bitfields, restart, factory reset; no battery DP | `switch`, `sensor`, `binary_sensor`, `button` |
-| **SwitchMini** (스위치미니) | Recognized switch name after PushMini/window matching | Battery; power control requires a confirmed custom DP | `switch`, `sensor`, `binary_sensor`, `button` |
-| **HubMini** (허브미니) | `d_type = 2` | External gateway for other platforms — **Not needed** in HA | *Explicitly rejected* (HA connects directly via BLE) |
+| **SwitchMini** (스위치미니) | `CLSM*` or recognized switch name after PushMini/window matching | Battery; power control requires a confirmed custom DP | `switch`, `sensor`, `binary_sensor`, `button` |
+| **HubMini** (허브미니) | `CLHMP*` or `d_type = 2` | External gateway for other platforms — **Not needed** in HA | *Explicitly rejected* (HA connects directly via BLE) |
 
 ---
 

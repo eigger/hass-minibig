@@ -13,6 +13,14 @@
     {
       "local_name": "CLPM*",
       "connectable": true
+    },
+    {
+      "local_name": "CLHMP*",
+      "connectable": true
+    },
+    {
+      "local_name": "CLSM*",
+      "connectable": true
     }
   ],
   "categories": [

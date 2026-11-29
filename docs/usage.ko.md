@@ -11,8 +11,8 @@
 | **Window Opener** (창문 오프너) | `d_type = 5`, `CLWM*` 또는 인식한 창문 이름 | 목표 위치 (0~100%), 정지, 배터리, 실시간 이동 스트리밍 | `cover`, `sensor`, `binary_sensor`, `button` |
 | **PushMini (신형)** | `d_type = 1` | 켜기/끄기 (`dp0`), 배터리 (`dp10`), 재시작, 공장 초기화 | `switch`, `sensor`, `binary_sensor`, `button` |
 | **PushMini (구형)** | `d_type = 1` + 레거시 조건 | Action / Setting 비트필드, 재시작, 공장 초기화; 배터리 DP 없음 | `switch`, `sensor`, `binary_sensor`, `button` |
-| **SwitchMini** (스위치미니) | PushMini/창문 분류 이후 인식한 switch 이름 | 배터리; 전원 제어는 확인된 커스텀 DP 필요 | `switch`, `sensor`, `binary_sensor`, `button` |
-| **HubMini** (허브미니) | `d_type = 2` | 외부 게이트웨이 — HA에서는 **불필요** | *지원하지 않음* (HA가 BLE로 직접 연결) |
+| **SwitchMini** (스위치미니) | PushMini/창문 분류 이후 `CLSM*` 또는 인식한 switch 이름 | 배터리; 전원 제어는 확인된 커스텀 DP 필요 | `switch`, `sensor`, `binary_sensor`, `button` |
+| **HubMini** (허브미니) | `CLHMP*` 또는 `d_type = 2` | 외부 게이트웨이 — HA에서는 **불필요** | *지원하지 않음* (HA가 BLE로 직접 연결) |
 
 ---
 
